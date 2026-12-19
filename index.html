@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>舒尔特方格</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <h1>舒尔特方格</h1>
+  <p class="tip">按 1 到 N 的顺序点击数字，越快越好。</p>
+  <div class="bar">
+    <span>阶数：
+      <select id="size">
+        <option value="3">3×3</option>
+        <option value="4">4×4</option>
+        <option value="5" selected>5×5</option>
+        <option value="6">6×6</option>
+        <option value="7">7×7</option>
+        <option value="custom">自定义</option>
+      </select>
+      <span id="customWrap" class="hidden">
+        <input id="customSize" type="number" min="2" max="10" value="8">
+      </span>
+    </span>
+    <span>用时：<b id="time">0.00</b> 秒</span>
+    <span>最好：<b id="best">--</b> 秒</span>
+  </div>
+  <div id="grid" class="grid"></div>
+  <button id="restart">重新开始</button>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
