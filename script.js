@@ -5,9 +5,13 @@ const restartBtn = document.getElementById("restart");
 const sizeEl = document.getElementById("size");
 const customWrap = document.getElementById("customWrap");
 const customSizeEl = document.getElementById("customSize");
+const boardEl = document.getElementById("board");
+const boardEmptyEl = document.getElementById("boardEmpty");
+const boardSizeEl = document.getElementById("boardSize");
 
 const MIN_SIZE = 2;
 const MAX_SIZE = 10;
+const MAX_RANK = 10;
 
 let size = 5;
 let next = 1;
@@ -31,9 +35,54 @@ function bestKey() {
   return "schulte-best-" + size;
 }
 
+function boardKey() {
+  return "schulte-board-" + size;
+}
+
 function loadBest() {
   const v = localStorage.getItem(bestKey());
   bestEl.textContent = v ? format(Number(v)) : "--";
+}
+
+function loadBoard() {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(boardKey()) || "[]");
+  } catch (e) {
+    list = [];
+  }
+  if (!Array.isArray(list)) list = [];
+  list.sort((a, b) => a - b);
+  list = list.slice(0, MAX_RANK);
+
+  boardSizeEl.textContent = size + "×" + size;
+  boardEl.innerHTML = "";
+  if (list.length === 0) {
+    boardEmptyEl.classList.remove("hidden");
+    return;
+  }
+  boardEmptyEl.classList.add("hidden");
+  list.forEach((ms, i) => {
+    const li = document.createElement("li");
+    if (i === 0) li.className = "top1";
+    li.innerHTML = `<span class="rank">${i + 1}</span><span class="score">${format(ms)} 秒</span>`;
+    boardEl.appendChild(li);
+  });
+}
+
+function saveScore(ms) {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(boardKey()) || "[]");
+  } catch (e) {
+    list = [];
+  }
+  if (!Array.isArray(list)) list = [];
+  list.push(ms);
+  list.sort((a, b) => a - b);
+  list = list.slice(0, MAX_RANK);
+  localStorage.setItem(boardKey(), JSON.stringify(list));
+  loadBoard();
 }
 
 function cellSize() {
@@ -97,6 +146,7 @@ function finish() {
     localStorage.setItem(bestKey(), used);
     loadBest();
   }
+  saveScore(used);
 }
 
 function applySize() {
@@ -112,6 +162,7 @@ function applySize() {
     size = Number(sizeEl.value);
   }
   loadBest();
+  loadBoard();
   start();
 }
 
